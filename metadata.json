@@ -1,0 +1,8 @@
+{
+  "name": "FleetEdge Dispatcher",
+  "description": "Mobile application for vehicle dispatchers to manage delivery and collection tasks.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ]
+}
