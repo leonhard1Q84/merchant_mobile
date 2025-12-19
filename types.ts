@@ -24,40 +24,19 @@ export interface Vehicle {
   model: string; 
   licensePlate: string;
   color: string;
-  fuelLevel: number; // 0-100
+  fuelLevel: number; // 0-8 segments
   imageUrl: string;
   mileage?: number;
   vin?: string;
 }
 
-export interface DepositRecord {
-  amount: number;
-  currency: string;
-  status: 'AUTHORIZED' | 'DEDUCTED' | 'REFUNDED' | 'FREE';
-  history: {
-    action: string;
-    amount: number;
-    time: string;
-    operator: string;
-  }[];
-}
-
-export interface TelematicsData {
-    currentSpeed: number;
-    engineLocked: boolean;
-    lastUpdated: string;
-    odometer: number;
-    fuelLevel: number; // Hardware reading
-    location: Location;
-}
-
 export interface InspectionData {
     mileage: number;
     tripMileage?: number; 
-    fuelLevel: string; 
+    fuelLevel: string; // e.g. "5/8"
     location: Location;
     photos: {
-        vehicle: string[]; // General vehicle photos
+        vehicle: string[];
         etc?: string[];
         lights?: string[];
         fuel?: string[];
@@ -70,12 +49,13 @@ export interface InspectionData {
 
 export interface InspectionItem {
     label: string;
-    isConsistent: boolean; // True = Matches Customer Photo/Condition
-    photo?: string; // Photo if inconsistent
-    note?: string; // Note if inconsistent
+    isConsistent: boolean;
+    photo?: string;
+    note?: string;
 }
 
 export interface CollectionResult {
+  merchantPhotos: string[]; // New: Mandatory photos taken by dispatcher
   inspection: {
       vehicle: InspectionItem; 
       lights: InspectionItem;
@@ -92,16 +72,17 @@ export interface CollectionResult {
 
 export interface DeliveryResult {
     completedAt: string;
-    photos: string[];
+    photos: string[]; // Exterior + Damage
+    parkingPhotos: string[]; // Multiple environment photos
     coordinates: string; 
-    guideInstructions?: string; 
     locationDescription?: string;
 }
 
 export interface Order {
-  id: string; // Task Number
-  bookingId?: string; // Associated Booking Order Number
-  bookingModel?: string; // e.g. "Compact SUV (Toyota Yaris or similar)"
+  id: string;
+  bookingId?: string;
+  bookingModel?: string;
+  additionalEquipment?: string[]; // e.g. ["Child Seat (Infant)", "ETC Card"]
 
   isSelfService: boolean; 
   selfServiceLocations?: Location[]; 
@@ -124,10 +105,6 @@ export interface Order {
       id: string;
   };
 
-  telematics?: TelematicsData;
-  deposit?: DepositRecord;
-
-  // Pickup Info
   pickupData?: {
       scheduledTime: string;
       actualTime?: string;
@@ -135,9 +112,8 @@ export interface Order {
       startFuelLevel: number;
   };
 
-  // Return Info
   returnData?: {
-      scheduledTime: string; // Estimated Return Time
+      scheduledTime: string;
       customerReturn?: InspectionData; 
   };
   

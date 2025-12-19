@@ -1,5 +1,5 @@
 {
-  "name": "FleetEdge Dispatcher",
+  "name": "商户H5（车辆调度）",
   "description": "Mobile application for vehicle dispatchers to manage delivery and collection tasks.",
   "requestFramePermissions": [
     "camera",

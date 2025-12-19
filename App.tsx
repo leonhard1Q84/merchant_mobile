@@ -13,15 +13,11 @@ const AppContent: React.FC = () => {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [orders, setOrders] = useState<Order[]>(MOCK_ORDERS);
 
-  const handleLogin = () => {
-      setCurrentView('LIST');
-  };
-
+  const handleLogin = () => setCurrentView('LIST');
   const handleSelectOrder = (order: Order) => {
     setSelectedOrder(order);
     setCurrentView('DETAIL');
   };
-
   const handleBackToList = () => {
     setSelectedOrder(null);
     setCurrentView('LIST');
@@ -29,6 +25,15 @@ const AppContent: React.FC = () => {
 
   const handleStartAction = () => {
     if (!selectedOrder) return;
+    
+    // Update Order Status to IN_PROGRESS (Simulate Locking)
+    setOrders(prev => prev.map(o => {
+        if (o.id === selectedOrder.id) {
+            return { ...o, status: TaskStatus.IN_PROGRESS };
+        }
+        return o;
+    }));
+
     if (selectedOrder.type === TaskType.DELIVERY) {
       setCurrentView('ACTION_DELIVERY');
     } else {
@@ -38,79 +43,39 @@ const AppContent: React.FC = () => {
 
   const handleCompleteAction = (data?: any) => {
     if (selectedOrder) {
-        // Update local state to reflect completion
         setOrders(prev => prev.map(o => {
             if (o.id === selectedOrder.id) {
                 return {
                     ...o,
                     status: TaskStatus.COMPLETED,
-                    collectionResult: o.type === TaskType.COLLECTION ? data : undefined
+                    collectionResult: o.type === TaskType.COLLECTION ? data : undefined,
+                    deliveryResult: o.type === TaskType.DELIVERY ? data : undefined
                 };
             }
             return o;
         }));
     }
-    // Return to list
     handleBackToList();
   };
 
-  // Router
   const renderContent = () => {
     switch (currentView) {
-      case 'LOGIN':
-          return <LoginView onLogin={handleLogin} />;
-      
-      case 'LIST':
-        return <TaskListView orders={orders} onSelectOrder={handleSelectOrder} />;
-      
+      case 'LOGIN': return <LoginView onLogin={handleLogin} />;
+      case 'LIST': return <TaskListView orders={orders} onSelectOrder={handleSelectOrder} />;
       case 'DETAIL':
-        if (!selectedOrder) return <TaskListView orders={orders} onSelectOrder={handleSelectOrder} />;
-        return (
-          <TaskDetailView 
-            order={orders.find(o => o.id === selectedOrder.id) || selectedOrder} 
-            onBack={handleBackToList} 
-            onAction={handleStartAction} 
-          />
-        );
-
+        if (!selectedOrder) return null;
+        const liveOrder = orders.find(o => o.id === selectedOrder.id) || selectedOrder;
+        return <TaskDetailView order={liveOrder} onBack={handleBackToList} onAction={handleStartAction} />;
       case 'ACTION_DELIVERY':
-        if (!selectedOrder) return null;
-        return (
-          <DeliveryForm 
-            order={selectedOrder} 
-            onBack={() => setCurrentView('DETAIL')} 
-            onComplete={handleCompleteAction}
-          />
-        );
-
+        return selectedOrder ? <DeliveryForm order={selectedOrder} onBack={() => setCurrentView('DETAIL')} onComplete={handleCompleteAction} /> : null;
       case 'ACTION_COLLECTION':
-        if (!selectedOrder) return null;
-        return (
-          <CollectionForm 
-            order={selectedOrder} 
-            onBack={() => setCurrentView('DETAIL')} 
-            onComplete={handleCompleteAction} 
-          />
-        );
-
-      default:
-        return <LoginView onLogin={handleLogin} />;
+        return selectedOrder ? <CollectionForm order={selectedOrder} onBack={() => setCurrentView('DETAIL')} onComplete={handleCompleteAction} /> : null;
+      default: return <LoginView onLogin={handleLogin} />;
     }
   };
 
-  return (
-    <div className="w-full h-screen max-w-md mx-auto bg-white shadow-2xl overflow-hidden relative text-gray-800">
-      {renderContent()}
-    </div>
-  );
+  return <div className="w-full h-screen max-w-md mx-auto bg-white shadow-2xl overflow-hidden relative text-gray-800">{renderContent()}</div>;
 };
 
-const App: React.FC = () => {
-    return (
-        <LanguageProvider>
-            <AppContent />
-        </LanguageProvider>
-    )
-}
-
+const App: React.FC = () => <LanguageProvider><AppContent /></LanguageProvider>;
 export default App;
